@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Return Book{% endblock %}
+{% block page_title %}Return a Book{% endblock %}
+{% block page_sub %}Scan the Book ID and Student ID to verify and process a return{% endblock %}
+{% block content %}
+
+<div class="scan-box" style="max-width:640px;">
+  <form method="POST" id="returnForm">
+    <div class="form-group">
+      <label style="color:#C6D4E2;">1. Book ID</label>
+      <input type="text" name="book_code" id="book_code" placeholder="Scan or type e.g. LIB-BK-0001" autofocus autocomplete="off" required>
+      <div class="scan-result" id="book_result"></div>
+    </div>
+    <div class="form-group">
+      <label style="color:#C6D4E2;">2. Student Library ID</label>
+      <input type="text" name="student_code" id="student_code" placeholder="Scan or type e.g. LIB-STU-0001" autocomplete="off" required>
+      <div class="scan-result" id="student_result"></div>
+    </div>
+    <button class="btn btn-gold" type="submit" style="width:100%;">Confirm Return</button>
+  </form>
+</div>
+
+<p class="muted" style="max-width:640px;margin-top:14px;font-size:13px;">
+  Overdue returns automatically calculate a fine based on the library's per-day
+  late fee and record it against the student's account.
+</p>
+
+<script>
+async function verify(inputId, resultId) {
+  const val = document.getElementById(inputId).value.trim();
+  const box = document.getElementById(resultId);
+  if (!val) { box.className = "scan-result"; return; }
+  try {
+    const res = await fetch(`/api/lookup/${encodeURIComponent(val)}`);
+    const data = await res.json();
+    if (data.found && data.type === 'student') {
+      box.className = "scan-result show ok";
+      box.innerHTML = `&#10003; <strong>${data.name}</strong> (${data.code}) &mdash; ${data.active_loans} book(s) currently on loan`;
+    } else if (data.found && data.type === 'book') {
+      box.className = "scan-result show ok";
+      box.innerHTML = `&#10003; <strong>${data.title}</strong> by ${data.author}`;
+    } else {
+      box.className = "scan-result show bad";
+      box.innerHTML = `&#10007; ${data.message}`;
+    }
+  } catch (e) {
+    box.className = "scan-result show bad";
+    box.innerHTML = "Could not verify right now.";
+  }
+}
+
+const bookInput = document.getElementById('book_code');
+const studentInput = document.getElementById('student_code');
+
+bookInput.addEventListener('input', () => verify('book_code', 'book_result'));
+studentInput.addEventListener('input', () => verify('student_code', 'student_result'));
+
+bookInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); studentInput.focus(); }
+});
+</script>
+{% endblock %}

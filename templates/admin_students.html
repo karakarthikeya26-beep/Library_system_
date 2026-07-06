@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Students{% endblock %}
+{% block page_sub %}{{ students|length }} registered student(s){% endblock %}
+{% block topbar_actions %}<a class="btn btn-primary" href="{{ url_for('admin_students_add') }}">+ Register Student</a>{% endblock %}
+{% block content %}
+
+<form method="GET" class="toolbar">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search name, ID or email..." style="max-width:320px;">
+  <button class="btn btn-outline" type="submit">Search</button>
+  {% if q %}<a class="btn btn-outline" href="{{ url_for('admin_students') }}">Clear</a>{% endif %}
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Library ID</th><th>Name</th><th>Course</th><th>Contact</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for s in students %}
+      <tr>
+        <td class="mono">{{ s.student_code }}</td>
+        <td><strong>{{ s.name }}</strong></td>
+        <td>{{ s.course or '—' }}{% if s.year %} &middot; {{ s.year }}{% endif %}</td>
+        <td>{{ s.email }}{% if s.phone %}<br><span class="muted" style="font-size:12px;">{{ s.phone }}</span>{% endif %}</td>
+        <td>
+          {% if s.status == 'active' %}<span class="badge badge-green">Active</span>
+          {% else %}<span class="badge badge-red">Suspended</span>{% endif %}
+        </td>
+        <td style="white-space:nowrap;">
+          <a class="btn btn-sm btn-outline" href="{{ url_for('admin_student_activity', student_id=s.id) }}">Activity</a>
+          <a class="btn btn-sm btn-outline" href="{{ url_for('admin_student_card', student_id=s.id) }}">ID Card</a>
+          <a class="btn btn-sm btn-outline" href="{{ url_for('admin_students_edit', student_id=s.id) }}">Edit</a>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty-state">
+        <div class="big">No students found</div>
+        <a href="{{ url_for('admin_students_add') }}">Register your first student</a>.
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

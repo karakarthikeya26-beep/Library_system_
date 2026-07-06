@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Browse Books{% endblock %}
+{% block page_title %}Browse the Catalog{% endblock %}
+{% block page_sub %}{{ books|length }} title(s) found{% endblock %}
+{% block content %}
+
+<form method="GET" class="toolbar">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by title or author..." style="max-width:320px;">
+  <select name="category" onchange="this.form.submit()">
+    <option value="">All categories</option>
+    {% for c in categories %}
+      <option value="{{ c.category }}" {{ 'selected' if c.category == category }}>{{ c.category }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-outline" type="submit">Search</button>
+</form>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+  {% for b in books %}
+  <div class="card-index">
+    {% if b.category %}<span class="badge badge-blue" style="margin-bottom:8px;">{{ b.category }}</span>{% endif %}
+    <h3 style="margin:4px 0 2px 0;font-size:17px;">{{ b.title }}</h3>
+    <div class="muted" style="font-size:13px;margin-bottom:10px;">{{ b.author }}</div>
+    <div style="font-size:13px;margin-bottom:12px;">
+      {% if b.available_copies > 0 %}
+        <span class="badge badge-green">{{ b.available_copies }} available</span>
+      {% else %}
+        <span class="badge badge-red">All copies on loan</span>
+      {% endif %}
+    </div>
+    {% if b.available_copies == 0 %}
+      {% if b.id in my_reservations %}
+        <span class="badge badge-gold">You're on the waitlist</span>
+      {% else %}
+        <form method="POST" action="{{ url_for('student_reserve', book_id=b.id) }}">
+          <button class="btn btn-sm btn-outline" type="submit">Reserve this book</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% else %}
+    <div class="empty-state" style="grid-column:1/-1;">No books match your search.</div>
+  {% endfor %}
+</div>
+{% endblock %}

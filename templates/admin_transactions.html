@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block page_title %}Circulation Transactions{% endblock %}
+{% block page_sub %}{{ transactions|length }} record(s){% endblock %}
+{% block content %}
+
+<div class="pill-nav" style="margin-bottom:18px;">
+  <a href="{{ url_for('admin_transactions') }}" class="{{ 'active' if not status }}">All</a>
+  <a href="{{ url_for('admin_transactions', status='issued') }}" class="{{ 'active' if status=='issued' }}">Issued</a>
+  <a href="{{ url_for('admin_transactions', status='overdue') }}" class="{{ 'active' if status=='overdue' }}">Overdue</a>
+  <a href="{{ url_for('admin_transactions', status='returned') }}" class="{{ 'active' if status=='returned' }}">Returned</a>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Student</th><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for t in transactions %}
+      <tr>
+        <td>{{ t.student_name }}<br><span class="muted mono" style="font-size:12px;">{{ t.student_code }}</span></td>
+        <td>{{ t.title }}<br><span class="muted mono" style="font-size:12px;">{{ t.book_code }}</span></td>
+        <td>{{ t.issue_date }}</td>
+        <td>{{ t.due_date }}</td>
+        <td>{{ t.return_date or '—' }}</td>
+        <td>
+          {% if t.status == 'issued' and t.due_date < today %}
+            <span class="stamp stamp-overdue">Overdue</span>
+          {% elif t.status == 'issued' %}
+            <span class="stamp stamp-due">Issued</span>
+          {% else %}
+            <span class="stamp stamp-ok">Returned</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty-state">No transactions found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

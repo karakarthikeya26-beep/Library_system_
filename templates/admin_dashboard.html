@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_sub %}Live overview of the library today{% endblock %}
+{% block content %}
+
+<div class="stat-grid">
+  <div class="stat-card accent-blue">
+    <div class="label">Titles / Total Copies</div>
+    <div class="value">{{ total_titles }} <span style="font-size:16px;color:var(--muted);">/ {{ total_books }}</span></div>
+  </div>
+  <div class="stat-card accent-gold">
+    <div class="label">Registered Students</div>
+    <div class="value">{{ total_students }}</div>
+  </div>
+  <div class="stat-card accent-success">
+    <div class="label">Books Currently Issued</div>
+    <div class="value">{{ issued_count }}</div>
+  </div>
+  <div class="stat-card accent-danger">
+    <div class="label">Overdue Loans</div>
+    <div class="value">{{ overdue_rows }}</div>
+  </div>
+  <div class="stat-card accent-danger">
+    <div class="label">Pending Fines</div>
+    <div class="value">&#8377;{{ "%.2f"|format(pending_fines) }}</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;">
+  <div class="table-wrap">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:600;">Recent Circulation</div>
+    <table>
+      <thead><tr><th>Student</th><th>Book</th><th>Issued</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for t in recent_transactions %}
+        <tr>
+          <td>{{ t.student_name }}<br><span class="muted mono" style="font-size:12px;">{{ t.student_code }}</span></td>
+          <td>{{ t.title }}<br><span class="muted mono" style="font-size:12px;">{{ t.book_code }}</span></td>
+          <td>{{ t.issue_date }}</td>
+          <td>{{ t.due_date }}</td>
+          <td>
+            {% if t.status == 'issued' %}
+              <span class="badge badge-blue">Issued</span>
+            {% else %}
+              <span class="badge badge-green">Returned</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty-state">No circulation activity yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:600;">Recent Activity Log</div>
+    <div style="padding:6px 0;">
+      {% for a in recent_activity %}
+        <div style="padding:10px 16px;border-bottom:1px solid var(--border);font-size:13.5px;">
+          <span class="badge {{ 'badge-blue' if a.actor_type=='admin' else 'badge-gold' }}">{{ a.actor_type }}</span>
+          <span style="margin-left:6px;">{{ a.details or a.action }}</span>
+          <div class="muted" style="font-size:11.5px;margin-top:2px;">{{ a.created_at.split('T')[0] }} {{ a.created_at.split('T')[1][:8] if 'T' in a.created_at else '' }}</div>
+        </div>
+      {% else %}
+        <div class="empty-state">No activity recorded yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="toolbar" style="margin-top:22px;">
+  <a class="btn btn-primary" href="{{ url_for('admin_issue') }}">+ Issue a Book</a>
+  <a class="btn btn-outline" href="{{ url_for('admin_return') }}">Return a Book</a>
+  <a class="btn btn-outline" href="{{ url_for('admin_students_add') }}">+ Register Student</a>
+  <a class="btn btn-outline" href="{{ url_for('admin_books_add') }}">+ Add Book</a>
+</div>
+{% endblock %}

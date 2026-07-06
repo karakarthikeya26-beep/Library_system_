@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Central Campus Library{% endblock %}
+{% block guest_content %}
+<div class="auth-wrap">
+  <div class="auth-card" style="max-width:460px;">
+    <div class="mark">L</div>
+    <h1>Central Campus Library</h1>
+    <div class="tagline">Card Catalog &mdash; Library Management System</div>
+    <div class="landing-choice" style="background:none;">
+      <a href="{{ url_for('admin_login') }}" style="background:var(--navy-deep);border-color:var(--navy-deep);">
+        Librarian / Admin
+        <small>Manage books, students &amp; circulation</small>
+      </a>
+      <a href="{{ url_for('student_login') }}" style="background:var(--blue);border-color:var(--blue);">
+        Student
+        <small>Browse, borrow &amp; track activity</small>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Fines{% endblock %}
+{% block page_title %}My Fines{% endblock %}
+{% block page_sub %}{{ fines|length }} record(s){% endblock %}
+{% block content %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Book</th><th>Amount</th><th>Days Late</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for f in fines %}
+      <tr>
+        <td>{{ f.title }}</td>
+        <td>&#8377;{{ "%.2f"|format(f.amount) }}</td>
+        <td>{{ f.days_late }}</td>
+        <td>
+          {% if f.status == 'pending' %}<span class="badge badge-red">Pending &mdash; pay at the library desk</span>
+          {% else %}<span class="badge badge-green">Paid</span>{% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="empty-state">No fines on your account. Keep it up!</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

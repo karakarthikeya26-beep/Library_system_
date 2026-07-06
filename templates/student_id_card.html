@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Library ID Card{% endblock %}
+{% block page_title %}Library ID Card{% endblock %}
+{% block page_sub %}{{ student.name }} &middot; {{ student.student_code }}{% endblock %}
+{% block topbar_actions %}
+<button class="btn btn-primary" onclick="window.print()">Print Card</button>
+<a class="btn btn-outline" href="{{ url_for('admin_students') }}">Back to Students</a>
+{% endblock %}
+{% block content %}
+
+<div class="id-card">
+  <div class="id-head">
+    <div class="mark">L</div>
+    <div class="lib-name">Central Campus Library</div>
+  </div>
+  <div class="id-body">
+    <div class="name">{{ student.name }}</div>
+    <div class="meta">{{ student.course or 'Student' }}{% if student.year %} &middot; {{ student.year }}{% endif %}</div>
+    <div class="meta">{{ student.email }}</div>
+    <div class="id-code">ID: {{ student.student_code }}</div>
+  </div>
+  <div class="id-barcode">
+    <svg id="barcode"></svg>
+  </div>
+</div>
+
+<p class="muted" style="max-width:340px;margin-top:16px;font-size:13px;">
+  This barcode is the student's automatic verification key. Scan it (or type the ID)
+  in the Issue / Return screens to instantly confirm identity and account status.
+</p>
+
+<script>
+  JsBarcode("#barcode", "{{ student.student_code }}", {
+    format: "CODE128",
+    lineColor: "#14283F",
+    width: 2,
+    height: 50,
+    displayValue: true,
+    fontOptions: "600",
+    font: "JetBrains Mono",
+    fontSize: 13,
+    margin: 0
+  });
+</script>
+{% endblock %}

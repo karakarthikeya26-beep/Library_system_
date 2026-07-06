@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block page_sub %}{{ student.student_code }}{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:520px;padding:22px;">
+  <form method="POST">
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" value="{{ student.name }}" disabled>
+    </div>
+    <div class="form-group">
+      <label>Library ID</label>
+      <input type="text" value="{{ student.student_code }}" disabled class="mono">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" value="{{ student.email }}" required>
+    </div>
+    <div class="form-group">
+      <label>Phone</label>
+      <input type="tel" name="phone" value="{{ student.phone or '' }}">
+    </div>
+    <div class="form-group">
+      <label>New Password (leave blank to keep current)</label>
+      <input type="password" name="new_password" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" type="submit">Save Changes</button>
+  </form>
+</div>
+{% endblock %}

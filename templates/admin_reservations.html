@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Reservations{% endblock %}
+{% block page_title %}Reservations{% endblock %}
+{% block page_sub %}{{ reservations|length }} record(s){% endblock %}
+{% block content %}
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Student</th><th>Book</th><th>Reserved On</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in reservations %}
+      <tr>
+        <td>{{ r.student_name }}<br><span class="muted mono" style="font-size:12px;">{{ r.student_code }}</span></td>
+        <td>{{ r.title }}<br><span class="muted mono" style="font-size:12px;">{{ r.book_code }}</span></td>
+        <td>{{ r.reserved_at.split('T')[0] }}</td>
+        <td>
+          {% if r.status == 'waiting' %}<span class="badge badge-gold">Waiting</span>
+          {% elif r.status == 'fulfilled' %}<span class="badge badge-green">Ready for Pickup</span>
+          {% else %}<span class="badge badge-gray">Cancelled</span>{% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="empty-state">No reservations yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Central Campus Library{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/JsBarcode/3.11.6/JsBarcode.all.min.js"></script>
+</head>
+<body>
+{% if session.get('admin_id') or session.get('student_id') %}
+<div class="app-shell">
+  <aside class="sidebar no-print">
+    <div class="brand-row">
+      <div class="mark">L</div>
+      <div>
+        <div class="name">Card Catalog</div>
+        <div class="subname">Library System</div>
+      </div>
+    </div>
+
+    {% if session.get('admin_id') %}
+    <div class="section-label">Overview</div>
+    <nav>
+      <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if request.endpoint=='admin_dashboard' }}">Dashboard</a>
+    </nav>
+    <div class="section-label">Catalog</div>
+    <nav>
+      <a href="{{ url_for('admin_books') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin_books') }}">Books</a>
+      <a href="{{ url_for('admin_students') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin_student') }}">Students</a>
+    </nav>
+    <div class="section-label">Circulation</div>
+    <nav>
+      <a href="{{ url_for('admin_issue') }}" class="{{ 'active' if request.endpoint=='admin_issue' }}">Issue Book</a>
+      <a href="{{ url_for('admin_return') }}" class="{{ 'active' if request.endpoint=='admin_return' }}">Return Book</a>
+      <a href="{{ url_for('admin_transactions') }}" class="{{ 'active' if request.endpoint=='admin_transactions' }}">Transactions</a>
+      <a href="{{ url_for('admin_reservations') }}" class="{{ 'active' if request.endpoint=='admin_reservations' }}">Reservations</a>
+      <a href="{{ url_for('admin_fines') }}" class="{{ 'active' if request.endpoint=='admin_fines' }}">Fines</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="who">{{ session.get('admin_name') }}</div>
+      <a href="{{ url_for('logout') }}">Sign out</a>
+    </div>
+    {% endif %}
+
+    {% if session.get('student_id') %}
+    <div class="section-label">My Library</div>
+    <nav>
+      <a href="{{ url_for('student_dashboard') }}" class="{{ 'active' if request.endpoint=='student_dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('student_browse') }}" class="{{ 'active' if request.endpoint=='student_browse' }}">Browse Books</a>
+      <a href="{{ url_for('student_history') }}" class="{{ 'active' if request.endpoint=='student_history' }}">My History</a>
+      <a href="{{ url_for('student_fines') }}" class="{{ 'active' if request.endpoint=='student_fines' }}">My Fines</a>
+      <a href="{{ url_for('student_activity') }}" class="{{ 'active' if request.endpoint=='student_activity' }}">My Activity</a>
+      <a href="{{ url_for('student_profile') }}" class="{{ 'active' if request.endpoint=='student_profile' }}">Profile</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="who">{{ session.get('student_name') }}</div>
+      <a href="{{ url_for('logout') }}">Sign out</a>
+    </div>
+    {% endif %}
+  </aside>
+
+  <div class="main">
+    <div class="topbar no-print">
+      <div>
+        <h1>{% block page_title %}{% endblock %}</h1>
+        {% if self.page_sub()|trim %}<div class="sub">{% block page_sub %}{% endblock %}</div>{% endif %}
+      </div>
+      {% block topbar_actions %}{% endblock %}
+    </div>
+    <div class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% else %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div style="max-width:400px;margin:14px auto 0 auto;">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block guest_content %}{% endblock %}
+{% endif %}
+</body>
+</html>

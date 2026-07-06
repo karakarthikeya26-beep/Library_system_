@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}My Activity{% endblock %}
+{% block page_title %}My Activity{% endblock %}
+{% block page_sub %}A full timeline of your account activity{% endblock %}
+{% block content %}
+<div class="table-wrap">
+  <div>
+    {% for a in activity %}
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);font-size:13.5px;">
+        <span class="badge badge-gold">{{ a.action.replace('_',' ') }}</span>
+        <span style="margin-left:6px;">{{ a.details }}</span>
+        <div class="muted" style="font-size:11.5px;margin-top:2px;">{{ a.created_at }}</div>
+      </div>
+    {% else %}
+      <div class="empty-state">No activity recorded yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

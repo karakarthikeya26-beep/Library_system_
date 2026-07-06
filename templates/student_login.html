@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Student Login{% endblock %}
+{% block guest_content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="mark">L</div>
+    <h1>Student Login</h1>
+    <div class="tagline">Sign in with your Library ID</div>
+    <form method="POST">
+      <div class="form-group">
+        <label>Library ID</label>
+        <input type="text" name="student_code" placeholder="LIB-STU-0001" required autofocus style="font-family:'JetBrains Mono',monospace;">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;">Sign in</button>
+    </form>
+    <div class="auth-switch">
+      Forgot your ID or password? Ask the library desk to reset it.<br>
+      <a href="{{ url_for('admin_login') }}">Librarian login</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

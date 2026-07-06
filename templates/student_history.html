@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My History{% endblock %}
+{% block page_title %}My Borrowing History{% endblock %}
+{% block page_sub %}{{ transactions|length }} record(s){% endblock %}
+{% block content %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for t in transactions %}
+      <tr>
+        <td><strong>{{ t.title }}</strong><br><span class="muted" style="font-size:12px;">{{ t.author }}</span></td>
+        <td>{{ t.issue_date }}</td>
+        <td>{{ t.due_date }}</td>
+        <td>{{ t.return_date or '—' }}</td>
+        <td>
+          {% if t.status == 'issued' and t.due_date < today %}
+            <span class="stamp stamp-overdue">Overdue</span>
+          {% elif t.status == 'issued' %}
+            <span class="stamp stamp-due">On Loan</span>
+          {% else %}
+            <span class="stamp stamp-ok">Returned</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="empty-state">You haven't borrowed any books yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

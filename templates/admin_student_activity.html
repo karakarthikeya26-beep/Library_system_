@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} — Activity{% endblock %}
+{% block page_title %}{{ student.name }}{% endblock %}
+{% block page_sub %}{{ student.student_code }} &middot; {{ student.email }}{% endblock %}
+{% block topbar_actions %}
+<a class="btn btn-outline" href="{{ url_for('admin_student_card', student_id=student.id) }}">View ID Card</a>
+<a class="btn btn-outline" href="{{ url_for('admin_students_edit', student_id=student.id) }}">Edit Student</a>
+{% endblock %}
+{% block content %}
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+  <div class="table-wrap">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:600;">Borrowing History</div>
+    <table>
+      <thead><tr><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for t in transactions %}
+        <tr>
+          <td>{{ t.title }}<br><span class="muted mono" style="font-size:12px;">{{ t.book_code }}</span></td>
+          <td>{{ t.issue_date }}</td>
+          <td>{{ t.due_date }}</td>
+          <td>{{ t.return_date or '—' }}</td>
+          <td>
+            {% if t.status == 'issued' %}<span class="badge badge-blue">Issued</span>
+            {% else %}<span class="badge badge-green">Returned</span>{% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty-state">No borrowing history yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:600;">Fine History</div>
+    <table>
+      <thead><tr><th>Amount</th><th>Days Late</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for f in fines %}
+        <tr>
+          <td>&#8377;{{ "%.2f"|format(f.amount) }}</td>
+          <td>{{ f.days_late }}</td>
+          <td>
+            {% if f.status == 'pending' %}<span class="badge badge-red">Pending</span>
+            {% else %}<span class="badge badge-green">Paid</span>{% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="empty-state">No fines on record.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:600;">Full Activity Log</div>
+  <div>
+    {% for a in activity %}
+      <div style="padding:10px 16px;border-bottom:1px solid var(--border);font-size:13.5px;">
+        <span class="badge badge-gold">{{ a.action.replace('_',' ') }}</span>
+        <span style="margin-left:6px;">{{ a.details }}</span>
+        <div class="muted" style="font-size:11.5px;margin-top:2px;">{{ a.created_at }}</div>
+      </div>
+    {% else %}
+      <div class="empty-state">No activity recorded yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

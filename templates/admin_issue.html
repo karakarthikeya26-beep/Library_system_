@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Issue Book{% endblock %}
+{% block page_title %}Issue a Book{% endblock %}
+{% block page_sub %}Scan or type the Student ID and Book ID to verify and issue{% endblock %}
+{% block content %}
+
+<div class="scan-box" style="max-width:640px;">
+  <form method="POST" id="issueForm">
+    <div class="form-group">
+      <label style="color:#C6D4E2;">1. Student Library ID</label>
+      <input type="text" name="student_code" id="student_code" placeholder="Scan or type e.g. LIB-STU-0001" autofocus autocomplete="off" required>
+      <div class="scan-result" id="student_result"></div>
+    </div>
+    <div class="form-group">
+      <label style="color:#C6D4E2;">2. Book ID</label>
+      <input type="text" name="book_code" id="book_code" placeholder="Scan or type e.g. LIB-BK-0001" autocomplete="off" required>
+      <div class="scan-result" id="book_result"></div>
+    </div>
+    <button class="btn btn-gold" type="submit" style="width:100%;">Confirm &amp; Issue Book</button>
+  </form>
+</div>
+
+<p class="muted" style="max-width:640px;margin-top:14px;font-size:13px;">
+  Tip: a USB barcode scanner types the code and presses Enter automatically &mdash;
+  just click into a field and scan the student's card, then the book's label.
+  Both IDs are auto-verified against the catalog before the loan is confirmed.
+</p>
+
+<script>
+async function verify(inputId, resultId) {
+  const val = document.getElementById(inputId).value.trim();
+  const box = document.getElementById(resultId);
+  if (!val) { box.className = "scan-result"; return; }
+  try {
+    const res = await fetch(`/api/lookup/${encodeURIComponent(val)}`);
+    const data = await res.json();
+    if (data.found && data.type === 'student') {
+      box.className = "scan-result show ok";
+      box.innerHTML = `&#10003; <strong>${data.name}</strong> (${data.code}) &mdash; ${data.course || 'Student'} &mdash; ` +
+        `${data.status === 'active' ? 'Active account' : 'SUSPENDED'} &middot; ${data.active_loans} book(s) on loan` +
+        (data.pending_fines > 0 ? ` &middot; &#8377;${data.pending_fines.toFixed(2)} pending fine` : '');
+    } else if (data.found && data.type === 'book') {
+      box.className = "scan-result show ok";
+      box.innerHTML = `&#10003; <strong>${data.title}</strong> by ${data.author} &mdash; ${data.available_copies}/${data.total_copies} available`;
+    } else {
+      box.className = "scan-result show bad";
+      box.innerHTML = `&#10007; ${data.message}`;
+    }
+  } catch (e) {
+    box.className = "scan-result show bad";
+    box.innerHTML = "Could not verify right now.";
+  }
+}
+
+const studentInput = document.getElementById('student_code');
+const bookInput = document.getElementById('book_code');
+
+studentInput.addEventListener('input', () => verify('student_code', 'student_result'));
+bookInput.addEventListener('input', () => verify('book_code', 'book_result'));
+
+studentInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); bookInput.focus(); }
+});
+</script>
+{% endblock %}

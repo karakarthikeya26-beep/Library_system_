@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Fines{% endblock %}
+{% block page_title %}Fines{% endblock %}
+{% block page_sub %}{{ fines|length }} record(s){% endblock %}
+{% block content %}
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Student</th><th>Book</th><th>Amount</th><th>Days Late</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for f in fines %}
+      <tr>
+        <td>{{ f.student_name }}<br><span class="muted mono" style="font-size:12px;">{{ f.student_code }}</span></td>
+        <td>{{ f.title }}</td>
+        <td>&#8377;{{ "%.2f"|format(f.amount) }}</td>
+        <td>{{ f.days_late }}</td>
+        <td>
+          {% if f.status == 'pending' %}<span class="badge badge-red">Pending</span>
+          {% else %}<span class="badge badge-green">Paid</span>{% endif %}
+        </td>
+        <td>
+          {% if f.status == 'pending' %}
+          <form method="POST" action="{{ url_for('admin_fines_pay', fine_id=f.id) }}">
+            <button class="btn btn-sm btn-primary" type="submit">Mark Paid</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty-state">No fines recorded.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

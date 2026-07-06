@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block page_title %}Welcome, {{ student.name.split(' ')[0] }}{% endblock %}
+{% block page_sub %}{{ student.student_code }} &middot; {{ student.course or 'Student' }}{% endblock %}
+{% block content %}
+
+<div class="stat-grid">
+  <div class="stat-card accent-blue">
+    <div class="label">Books On Loan</div>
+    <div class="value">{{ current_loans|length }}</div>
+  </div>
+  <div class="stat-card accent-gold">
+    <div class="label">Total Ever Borrowed</div>
+    <div class="value">{{ total_borrowed }}</div>
+  </div>
+  <div class="stat-card {{ 'accent-danger' if pending_fines > 0 else 'accent-success' }}">
+    <div class="label">Pending Fines</div>
+    <div class="value">&#8377;{{ "%.2f"|format(pending_fines) }}</div>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:600;">Currently Borrowed</div>
+  <table>
+    <thead><tr><th>Book</th><th>Issued</th><th>Due</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for l in current_loans %}
+      <tr>
+        <td><strong>{{ l.title }}</strong><br><span class="muted" style="font-size:12px;">{{ l.author }}</span></td>
+        <td>{{ l.issue_date }}</td>
+        <td>{{ l.due_date }}</td>
+        <td>
+          {% if l.due_date < today %}
+            <span class="stamp stamp-overdue">Overdue</span>
+          {% else %}
+            <span class="stamp stamp-due">Due</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="empty-state">
+        <div class="big">No books on loan</div>
+        <a href="{{ url_for('student_browse') }}">Browse the catalog</a> to find something to read.
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="toolbar" style="margin-top:20px;">
+  <a class="btn btn-primary" href="{{ url_for('student_browse') }}">Browse Books</a>
+  <a class="btn btn-outline" href="{{ url_for('student_history') }}">View My History</a>
+</div>
+{% endblock %}
